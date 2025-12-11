@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SwapIt — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body{font-family:'Poppins',sans-serif;background:#0F0F0F;color:#EDEDED;margin:0}
+    nav{background:#111;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+    nav a{color:#CFCFCF;text-decoration:none;margin:0 8px}
+    .container{max-width:480px;margin:80px auto;padding:20px}
+    .card{background:#121212;padding:20px;border-radius:12px}
+    input{width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #222;background:#0F0F0F;color:#fff}
+    .btn{display:inline-block;padding:10px 16px;background:#fff;color:#000;border-radius:999px;border:0;cursor:pointer;font-weight:700}
+    .muted{color:#A8A8A8;font-size:14px}
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="index.html" style="font-weight:800;color:#fff;text-decoration:none">SwapIt</a>
+    <div>
+      <a href="shop.html">Shop</a>
+      <a href="signup.html">Sign Up</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="card">
+      <h2>Login</h2>
+      <p class="muted">Demo login stores a simple user object to localStorage.</p>
+      <label>Email</label>
+      <input id="email" placeholder="you@example.com" type="email" />
+      <label>Password</label>
+      <input id="password" placeholder="password" type="password" />
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <button id="loginBtn" class="btn">Login</button>
+        <label style="margin-left:8px;color:#A8A8A8"><input id="remember" type="checkbox" style="margin-right:6px"/> Remember me</label>
+        <a href="shop.html" style="color:#B8E0FF;text-decoration:none;margin-left:8px">Continue as guest</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="env.js"></script>
+  <script src="supabase-client.js"></script>
+  <script>
+    // Toast helper
+    function showToast(msg){
+      let t = document.getElementById('toast');
+      if(!t){ t = document.createElement('div'); t.id='toast'; t.style.cssText='position:fixed;right:18px;bottom:28px;background:#111;padding:10px 14px;border-radius:8px;color:#fff;opacity:0;transform:translateY(8px);transition:all .22s;z-index:9999'; document.body.appendChild(t); }
+      t.textContent = msg; t.classList.add('show'); t.style.opacity='1'; t.style.transform='none'; clearTimeout(t._timer); t._timer = setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateY(8px)'; },2500);
+    }
+
+    document.getElementById('loginBtn').addEventListener('click', async ()=>{
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if(!email||!password){ showToast('Enter email and password'); return; }
+      
+      try{
+        const result = await window.SupabaseClient.loginUser(email, password);
+        if(result.success){
+          showToast('Logged in');
+          window.location.href = 'shop.html';
+        } else {
+          showToast(result.error || 'Login failed');
+        }
+      }catch(err){
+        console.error(err);
+        showToast('Login error: ' + err.message);
+      }
+    });
+  </script>
+  
+</body>
+</html>

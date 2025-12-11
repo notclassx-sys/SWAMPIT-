@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SwapIt - Fastest Delivery in Your City</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0F0F0F;
+            color: #E0E0E0;
+        }
+
+        /* Navbar */
+        nav {
+            background-color: #1A1A1A;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 40px;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        nav a.logo {
+            font-weight: 800;
+            font-size: 28px;
+            color: #FFFFFF;
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        .nav-center {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-center a {
+            color: #B0B0B0;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-center a:hover {
+            color: #FFFFFF;
+            transform: translateY(-2px);
+        }
+
+        .navbar-right {
+            display: flex;
+            gap: 20px;
+        }
+
+        .navbar-right a {
+            color: #B0B0B0;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 10px 20px;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-right a:first-child {
+            border: 2px solid #B0B0B0;
+            background-color: transparent;
+        }
+
+        .navbar-right a:first-child:hover {
+            background-color: #B0B0B0;
+            color: #0F0F0F;
+        }
+
+        .navbar-right a:last-child {
+            background-color: #FFFFFF;
+            color: #0F0F0F;
+        }
+
+        .navbar-right a:last-child:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 100px 40px 60px;
+            background: linear-gradient(135deg, #0F0F0F 0%, #1A1A1A 50%, #0F0F0F 100%);
+            position: relative;
+            overflow: hidden;
+            margin-top: 60px;
+        }
+
+        /* Animated background circles */
+        .hero::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -50px;
+            right: -100px;
+            animation: float 6s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(200, 200, 200, 0.05) 0%, transparent 70%);
+            border-radius: 50%;
+            bottom: -50px;
+            left: -100px;
+            animation: float 8s ease-in-out infinite reverse;
+            z-index: 0;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(30px);
+            }
+        }
+
+        .hero-content {
+            flex: 1;
+            z-index: 10;
+            animation: slideInLeft 0.8s ease-out;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .hero-content h1 {
+            font-size: 72px;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            letter-spacing: -2px;
+            color: #FFFFFF;
+        }
+
+        .hero-content h1 span {
+            color: #D0D0D0;
+        }
+
+        .hero-content p {
+            font-size: 20px;
+            color: #A0A0A0;
+            margin-bottom: 40px;
+            font-weight: 400;
+            line-height: 1.6;
+            max-width: 500px;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 18px 50px;
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background-color: #FFFFFF;
+            color: #0F0F0F;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.2);
+            text-decoration: none;
+            display: inline-block;
+            animation: slideInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 255, 255, 0.4);
+            background-color: #E0E0E0;
+        }
+
+        .cta-button:active {
+            transform: translateY(-1px);
+        }
+
+        /* Delivery Badge */
+        .delivery-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            padding: 12px 24px;
+            border-radius: 50px;
+            margin-bottom: 30px;
+            animation: slideInLeft 0.8s ease-out;
+            width: fit-content;
+        }
+
+        .delivery-badge .badge-dot {
+            width: 12px;
+            height: 12px;
+            background-color: #FFFFFF;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(1.2);
+            }
+        }
+
+        .delivery-badge span {
+            color: #D0D0D0;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Hero Illustration */
+        .hero-illustration {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            animation: slideInRight 0.8s ease-out;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .illustration-container {
+            position: relative;
+            width: 400px;
+            height: 400px;
+        }
+
+        /* Shopping Cart Illustration */
+        .shopping-cart-icon {
+            width: 200px;
+            height: 200px;
+        }
+
+        /* Floating elements */
+        .floating-emoji {
+            position: absolute;
+            font-size: 40px;
+            animation: floatEmoji 4s ease-in-out infinite;
+        }
+
+        .floating-emoji:nth-child(1) {
+            top: 20%;
+            right: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-emoji:nth-child(2) {
+            top: 60%;
+            right: 5%;
+            animation-delay: 1s;
+        }
+
+        .floating-emoji:nth-child(3) {
+            top: 40%;
+            left: 5%;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes floatEmoji {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(10deg);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            nav {
+                padding: 15px 20px;
+            }
+
+            nav a.logo {
+                font-size: 22px;
+            }
+
+            .nav-center {
+                gap: 20px;
+            }
+
+            .nav-center a {
+                font-size: 13px;
+            }
+
+            .hero {
+                padding: 100px 20px 60px;
+                flex-direction: column;
+            }
+
+            .hero-content h1 {
+                font-size: 48px;
+            }
+
+            .hero-content p {
+                font-size: 16px;
+            }
+
+            .illustration-container {
+                width: 300px;
+                height: 300px;
+                margin-top: 40px;
+            }
+
+            .grocery-bag {
+                width: 250px;
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 12px 15px;
+                flex-wrap: wrap;
+            }
+
+            nav a.logo {
+                font-size: 20px;
+                margin-right: auto;
+            }
+
+            .nav-center {
+                display: none;
+            }
+
+            .navbar-right {
+                width: 100%;
+                margin-top: 10px;
+                justify-content: space-between;
+            }
+
+            .navbar-right a {
+                flex: 1;
+                text-align: center;
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+
+            .hero {
+                padding: 80px 20px 40px;
+                text-align: center;
+                margin-top: 80px;
+            }
+
+            .hero-content h1 {
+                font-size: 36px;
+                margin-bottom: 15px;
+            }
+
+            .hero-content p {
+                font-size: 14px;
+                margin-bottom: 30px;
+            }
+
+            .delivery-badge {
+                justify-content: center;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .cta-button {
+                padding: 14px 40px;
+                font-size: 16px;
+            }
+
+            .illustration-container {
+                width: 280px;
+                height: 280px;
+                margin-top: 30px;
+            }
+
+            .grocery-bag {
+                width: 220px;
+                height: 270px;
+            }
+
+            .floating-emoji {
+                font-size: 30px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            nav {
+                padding: 10px 12px;
+            }
+
+            nav a.logo {
+                font-size: 18px;
+            }
+
+            .navbar-right a {
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+
+            .hero {
+                padding: 70px 15px 30px;
+                margin-top: 70px;
+            }
+
+            .hero-content h1 {
+                font-size: 28px;
+                line-height: 1.3;
+                margin-bottom: 12px;
+            }
+
+            .hero-content p {
+                font-size: 13px;
+                margin-bottom: 25px;
+            }
+
+            .delivery-badge {
+                padding: 10px 18px;
+            }
+
+            .delivery-badge span {
+                font-size: 12px;
+            }
+
+            .cta-button {
+                padding: 12px 30px;
+                font-size: 14px;
+            }
+
+            .illustration-container {
+                width: 250px;
+                height: 250px;
+                margin-top: 25px;
+            }
+
+            .grocery-bag {
+                width: 200px;
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <a href="index.html" class="logo">SwapIt</a>
+        <div class="nav-center">
+              <a href="index.html">Home</a>
+              <a href="shop.html">Shop</a>
+              <a href="about.html">About</a>
+              <a href="services.html">Services</a>
+              <a href="contact.html">Contact</a>
+        </div>
+        <div class="navbar-right">
+              <a href="login.html">Login</a>
+              <a href="signup.html">Sign Up</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="delivery-badge">
+                <div class="badge-dot"></div>
+                <span>Delivery in 10 minutes</span>
+            </div>
+
+            <h1>
+                SwapIt — <span>Fastest Delivery</span> in Your City.
+            </h1>
+
+            <p>
+                Groceries, essentials & more delivered in minutes. Shop your favorites and get them at your doorstep instantly.
+            </p>
+
+            <a href="shop.html" class="cta-button">Start Shopping</a>
+        </div>
+
+        <div class="hero-illustration">
+            <div class="floating-emoji">🛍️</div>
+            <div class="floating-emoji">💳</div>
+            <div class="floating-emoji">⚡</div>
+            <svg class="shopping-cart-icon" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <!-- Cart body -->
+                <path d="M 40 60 L 50 140 Q 50 150 60 150 L 140 150 Q 150 150 150 140 L 160 60 Z" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+                
+                <!-- Cart handle -->
+                <path d="M 60 60 Q 100 30 140 60" stroke="#FFFFFF" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                
+                <!-- Wheels -->
+                <circle cx="70" cy="155" r="5" fill="#FFFFFF"/>
+                <circle cx="130" cy="155" r="5" fill="#FFFFFF"/>
+                
+                <!-- Items in cart -->
+                <rect x="60" y="80" width="20" height="30" fill="#D0D0D0" rx="2"/>
+                <rect x="90" y="75" width="20" height="35" fill="#D0D0D0" rx="2"/>
+                <rect x="120" y="85" width="20" height="25" fill="#D0D0D0" rx="2"/>
+                
+                <!-- Animation circles -->
+                <circle cx="100" cy="100" r="60" stroke="#FFFFFF" stroke-width="1" fill="none" opacity="0.2"/>
+            </svg>
+        </div>
+        </section>
+        <script src="auth.js"></script>
+    </body>
+</html>

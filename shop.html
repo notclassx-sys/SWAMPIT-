@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwapIt — Shop</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0F0F0F;
+      --surface: #121212;
+      --muted: #A8A8A8;
+      --text: #EDEDED;
+      --accent1: #B8E0FF; /* neon/light accent */
+      --accent2: #D0D0D0;
+      --card: #1A1A1A;
+      --glass: rgba(255,255,255,0.03);
+      --success: #6EE7B7;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg,var(--bg), #121212 60%);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Header / Search */
+    header{
+      position:sticky;top:0;z-index:50;
+      backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-bottom:1px solid rgba(255,255,255,0.03);
+      padding:16px 20px;
+      display:flex;align-items:center;gap:16px;justify-content:space-between;
+    }
+
+    .brand{font-weight:800;font-size:20px;color:var(--text);}
+
+    .search-wrap{flex:1;max-width:900px;margin:0 24px;display:flex;align-items:center;gap:12px}
+    .search{
+      flex:1;display:flex;align-items:center;background:var(--glass);border-radius:28px;padding:10px 14px;border:1px solid rgba(255,255,255,0.03);
+      gap:12px;color:var(--muted);
+    }
+    .search input{flex:1;background:transparent;border:0;outline:0;color:var(--text);font-size:15px}
+    .search .icon{color:var(--muted);font-size:18px}
+
+    .delivery-tag{background:rgba(255,255,255,0.04);padding:8px 12px;border-radius:20px;font-weight:600;color:var(--accent2);font-size:13px}
+
+    /* Categories row */
+    .categories{display:flex;gap:12px;padding:16px 20px;overflow:auto}
+    .cat{flex:0 0 auto;background:var(--card);padding:10px 18px;border-radius:999px;display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(255,255,255,0.03);cursor:pointer;transition:all .18s ease}
+    .cat.active{background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));box-shadow:0 6px 20px rgba(0,0,0,0.6);transform:translateY(-3px);border-color:rgba(255,255,255,0.06)}
+
+    /* Content container */
+    .container{padding:20px;max-width:1200px;margin:0 auto 120px}
+
+    /* Grid */
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+
+    .card{background:linear-gradient(180deg,var(--card), #151515);border-radius:16px;padding:14px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.03);transition:transform .18s ease, box-shadow .18s ease;box-shadow:0 6px 18px rgba(0,0,0,0.6)}
+    .card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 18px 40px rgba(0,0,0,0.75)}
+
+    .discount{position:absolute;left:12px;top:12px;background:#ff4d4f;color:#fff;padding:6px 10px;border-radius:10px;font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(255,77,79,0.12)}
+
+    .prod-img{height:140px;background:linear-gradient(90deg,#2a2a2a,#1a1a1a);border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+    .prod-img img{max-height:120px;max-width:100%;object-fit:contain}
+
+    .title{font-weight:700;color:var(--text);font-size:16px;margin-bottom:6px}
+    .price-row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+    .price{font-weight:800;color:#FFFFFF}
+    .mrp{color:var(--muted);text-decoration:line-through;font-size:13px}
+
+    .rating{display:flex;gap:6px;align-items:center;color:var(--muted);font-weight:600}
+    .rating .stars{color:#FFD166}
+
+    .card-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:10px}
+    .add-btn{background:linear-gradient(90deg,var(--accent1), #DDDDDD);color:#0F0F0F;padding:10px 18px;border-radius:999px;border:none;font-weight:700;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+    .add-btn:hover{transform:translateY(-3px);box-shadow:0 10px 26px rgba(0,0,0,0.6)}
+
+    .time-tag{background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:18px;font-weight:700;font-size:12px;color:var(--muted)}
+
+    /* Sticky bottom nav */
+    .bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:linear-gradient(90deg,#141414,#101010);padding:10px 18px;border-radius:40px;display:flex;gap:26px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,0.6);z-index:60;border:1px solid rgba(255,255,255,0.03)}
+    .bn-item{display:flex;flex-direction:column;align-items:center;color:var(--muted);font-size:12px;gap:6px;text-decoration:none}
+    .bn-item.active{color:var(--text)}
+
+    .cart-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;background:#ff5a5f;color:#fff;border-radius:999px;font-weight:700;font-size:12px;margin-left:6px}
+
+    /* Toast */
+    .toast{position:fixed;right:18px;bottom:100px;background:#111;padding:12px 16px;border-radius:10px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,0.6);opacity:0;transform:translateY(20px);transition:all .25s ease;z-index:999}
+    .toast.show{opacity:1;transform:translateY(0)}
+
+    /* Responsive */
+    @media (max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:640px){
+      .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+      .search-wrap{margin:0}
+      header{padding:12px}
+      .container{padding:12px}
+      .brand{font-size:18px}
+      .prod-img{height:110px}
+      .shopping-cart-icon{width:150px;height:150px}
+      .bottom-nav{left:50%;transform:translateX(-50%);width:auto;padding:8px 12px}
+    }
+    @media (max-width:420px){.grid{grid-template-columns:repeat(1,1fr)} }
+
+    /* entrance animations */
+    .card{opacity:0;transform:translateY(12px);animation:fadeUp .5s ease forwards}
+    .card:nth-child(1){animation-delay:.05s}
+    .card:nth-child(2){animation-delay:.08s}
+    .card:nth-child(3){animation-delay:.11s}
+    .card:nth-child(4){animation-delay:.14s}
+    .card:nth-child(5){animation-delay:.17s}
+    .card:nth-child(6){animation-delay:.20s}
+    .card:nth-child(7){animation-delay:.23s}
+    .card:nth-child(8){animation-delay:.26s}
+    .card:nth-child(9){animation-delay:.29s}
+
+    @keyframes fadeUp{to{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">SwapIt</div>
+    <div class="search-wrap">
+      <div class="search">
+        <span class="icon">🔍</span>
+        <input id="search" placeholder="Search for items..." aria-label="Search" />
+        <span class="icon">⌕</span>
+      </div>
+      <div class="delivery-tag">Get it in 10 minutes</div>
+    </div>
+    <div style="width:48px"></div>
+  </header>
+
+  <nav class="categories" aria-label="Categories">
+    <div class="cat active" data-cat="all">All</div>
+    <div class="cat" data-cat="fruits">Fruits</div>
+    <div class="cat" data-cat="veggies">Veggies</div>
+    <div class="cat" data-cat="snacks">Snacks</div>
+    <div class="cat" data-cat="dairy">Dairy</div>
+    <div class="cat" data-cat="beverages">Beverages</div>
+    <div class="cat" data-cat="household">Household</div>
+    <div class="cat" data-cat="personal">Personal</div>
+  </nav>
+
+  <main class="container">
+    <section class="grid" id="productGrid">
+      <!-- products injected by JS -->
+    </section>
+  </main>
+
+  <!-- Sticky bottom nav -->
+  <div class="bottom-nav" role="navigation" aria-label="Bottom navigation">
+    <a class="bn-item active" href="index.html">🏠<span>Home</span></a>
+    <a class="bn-item" href="shop.html#categories">🔎<span>Categories</span></a>
+    <a class="bn-item" id="cartNav" href="cart.html">🛒<span>Cart</span><span id="cartCount" class="cart-count">0</span></a>
+    <a class="bn-item" href="profile.html">👤<span>Profile</span></a>
+  </div>
+
+  <div id="toast" class="toast">Added to cart</div>
+
+  <script>
+    // Products will be loaded from the local API (api/products.json).
+    // Load products from Supabase
+    let products = [];
+
+    async function loadProducts(){
+      try{
+        products = await window.SupabaseClient.fetchProducts();
+      }catch(err){
+        console.error('Failed to fetch products from Supabase', err);
+        // Fallback to embedded product list if Supabase fails
+        products = [
+          {id:1,name:"Aashirvaad Atta",price:199,old:249,cat:"household",img:"",rating:4.6,discount:20},
+          {id:2,name:"Amul Milk 1L",price:64,old:80,cat:"dairy",img:"",rating:4.5,discount:15},
+          {id:3,name:"Tropicana Orange Juice",price:110,old:130,cat:"beverages",img:"",rating:4.4,discount:15},
+          {id:4,name:"Cadbury Dairy Milk",price:45,old:60,cat:"snacks",img:"",rating:4.7,discount:25},
+          {id:5,name:"Surf Excel Liquid Detergent",price:215,old:249,cat:"household",img:"",rating:4.5,discount:14},
+          {id:6,name:"Fresh Bananas 1kg",price:55,old:70,cat:"fruits",img:"",rating:4.3,discount:21},
+          {id:7,name:"Lays Classic Salted",price:20,old:25,cat:"snacks",img:"",rating:4.6,discount:20},
+          {id:8,name:"Maggie Noodles (Pack of 2)",price:28,old:36,cat:"snacks",img:"",rating:4.8,discount:22},
+          {id:9,name:"Fortune Sunflower Oil 1L",price:135,old:160,cat:"household",img:"",rating:4.5,discount:15}
+        ];
+      }
+      render(products);
+      updateCartCount();
+    }
+
+    const grid = document.getElementById('productGrid');
+    const toast = document.getElementById('toast');
+
+    // Cart stored as { productId: qty }
+    let cart = JSON.parse(localStorage.getItem('swapit_cart') || '{}');
+
+    function saveCart(){
+      localStorage.setItem('swapit_cart', JSON.stringify(cart));
+      updateCartCount();
+    }
+
+    function updateCartCount(){
+      const count = Object.values(cart).reduce((s,q)=>s+q,0);
+      const el = document.getElementById('cartCount');
+      if(el) el.textContent = count;
+    }
+
+    function formatINR(n){
+      return '₹'+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");
+    }
+
+    function render(list){
+      grid.innerHTML='';
+      list.forEach(p=>{
+        const el = document.createElement('article');
+        el.className='card';
+        el.innerHTML = `
+          <div class="discount">${p.discount}% OFF</div>
+          <div class="prod-img">
+            <svg width="140" height="100" viewBox="0 0 140 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="2" y="2" rx="8" ry="8" width="136" height="96" fill="#1f1f1f" stroke="#222" />
+              <text x="50%" y="55%" fill="#888" font-size="12" text-anchor="middle">Image</text>
+            </svg>
+          </div>
+          <div class="title">${p.name}</div>
+          <div class="price-row">
+            <div>
+              <div class="price">${formatINR(p.price)}</div>
+              <div class="mrp">${formatINR(p.old)}</div>
+            </div>
+            <div class="time-tag">Get it in 10 mins</div>
+          </div>
+          <div class="card-footer">
+            <div>
+              <div class="rating"><span class="stars">${'★'.repeat(Math.round(p.rating))}</span><span style="margin-left:6px">${p.rating.toFixed(1)}</span></div>
+            </div>
+            <button class="add-btn" data-id="${p.id}">Add to Cart</button>
+          </div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    // Load products from API (or fallback) and render
+    loadProducts();
+
+    // Search
+    const search = document.getElementById('search');
+    search.addEventListener('input', e=>{
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = products.filter(p=>p.name.toLowerCase().includes(q));
+      render(filtered);
+    });
+
+    // Categories
+    document.querySelectorAll('.cat').forEach(c=>c.addEventListener('click',()=>{
+      document.querySelectorAll('.cat').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');
+      const cat = c.getAttribute('data-cat');
+      if(cat==='all') render(products); else render(products.filter(p=>p.cat===cat));
+    }));
+
+    // Add to cart
+    document.body.addEventListener('click', e=>{
+      if(e.target.matches('.add-btn')){
+        const id = e.target.dataset.id;
+        addToCart(Number(id));
+      }
+    });
+
+    function addToCart(id){
+      cart[id] = (cart[id] || 0) + 1;
+      saveCart();
+      const prod = products.find(p=>p.id==id);
+      showToast(`Added "${prod.name}" to cart`);
+    }
+
+    // Toast
+    let tTimer;
+    function showToast(text){
+      toast.textContent = text; toast.classList.add('show');
+      clearTimeout(tTimer); tTimer = setTimeout(()=>toast.classList.remove('show'),2000);
+    }
+
+    // Initialize cart count on load
+    updateCartCount();
+
+    // Accessibility: keyboard search focus
+    search.addEventListener('keydown', (e)=>{ if(e.key==='Escape') e.target.value=''; });
+  </script>
+  <script src="env.js"></script>
+  <script src="supabase-client.js"></script>
+</body>
+</html>

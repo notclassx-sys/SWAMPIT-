@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SwapIt — Cart</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0F0F0F;--card:#151515;--muted:#A8A8A8;--text:#EDEDED;--accent:#B8E0FF}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Poppins',sans-serif;background:linear-gradient(135deg,var(--bg),#121212 60%);color:var(--text);min-height:100vh}
+    header{position:sticky;top:0;background:rgba(255,255,255,0.02);padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.03);display:flex;align-items:center;gap:12px}
+    .brand{font-weight:800;font-size:20px}
+    .container{max-width:1000px;margin:20px auto;padding:12px}
+    .card{background:var(--card);padding:12px;border-radius:12px;margin-bottom:12px;display:flex;gap:12px;align-items:center}
+    .thumb{width:80px;height:80px;background:#1f1f1f;border-radius:8px;display:flex;align-items:center;justify-content:center}
+    .title{font-weight:700}
+    .price{font-weight:800}
+    .qty{display:flex;gap:8px;align-items:center}
+    .btn{background:var(--accent);color:#000;padding:8px 12px;border-radius:999px;border:none;font-weight:700;cursor:pointer}
+    .muted{color:var(--muted)}
+    .summary{background:rgba(255,255,255,0.03);padding:12px;border-radius:12px}
+    .bottom-actions{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#111;padding:12px 16px;border-radius:12px;display:flex;gap:12px}
+    .empty{padding:40px;text-align:center;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand">SwapIt</a>
+  </header>
+
+  <main class="container">
+    <h2>Your Cart</h2>
+    <div id="items"></div>
+    <div id="emptyMsg" class="empty" style="display:none">Your cart is empty.</div>
+
+    <div class="summary" id="summary" style="display:none">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px"><strong>Subtotal</strong><strong id="subtotal">₹0</strong></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span class="muted">Delivery</span><span class="muted">Free</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:800"><span>Total</span><span id="total">₹0</span></div>
+    </div>
+  </main>
+
+  <div class="bottom-actions">
+    <button id="clearCart" class="btn" style="background:#333;color:#fff">Clear Cart</button>
+    <button id="checkout" class="btn">Checkout</button>
+  </div>
+
+  <!-- Confirmation modal (non-blocking) -->
+  <div id="confirmModal" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;z-index:9999">
+    <div style="background:#0F0F0F;padding:18px;border-radius:12px;max-width:360px;margin:auto;text-align:center">
+      <div id="confirmMsg" style="margin-bottom:12px">Proceed?</div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button id="confirmYes" class="btn">Yes</button>
+        <button id="confirmNo" class="btn" style="background:#333;color:#fff">No</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      {id:1,name:"Aashirvaad Atta",price:199},
+      {id:2,name:"Amul Milk 1L",price:64},
+      {id:3,name:"Tropicana Orange Juice",price:110},
+      {id:4,name:"Cadbury Dairy Milk",price:45},
+      {id:5,name:"Surf Excel Liquid Detergent",price:215},
+      {id:6,name:"Fresh Bananas 1kg",price:55},
+      {id:7,name:"Lays Classic Salted",price:20},
+      {id:8,name:"Maggie Noodles (Pack of 2)",price:28},
+      {id:9,name:"Fortune Sunflower Oil 1L",price:135}
+    ];
+
+    const itemsEl = document.getElementById('items');
+    const subtotalEl = document.getElementById('subtotal');
+    const totalEl = document.getElementById('total');
+    const summary = document.getElementById('summary');
+    const emptyMsg = document.getElementById('emptyMsg');
+
+    let cart = JSON.parse(localStorage.getItem('swapit_cart') || '{}');
+
+    function formatINR(n){return '₹'+n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");}
+
+    function renderCart(){
+      itemsEl.innerHTML='';
+      const ids = Object.keys(cart);
+      if(ids.length===0){ emptyMsg.style.display='block'; summary.style.display='none'; return; }
+      emptyMsg.style.display='none'; summary.style.display='block';
+      let subtotal=0;
+      ids.forEach(id=>{
+        const qty = cart[id];
+        const p = products.find(x=>x.id==id);
+        if(!p) return;
+        subtotal += p.price * qty;
+        const row = document.createElement('div');
+        row.className='card';
+        row.innerHTML = `
+          <div class="thumb">🛒</div>
+          <div style="flex:1">
+            <div class="title">${p.name}</div>
+            <div class="muted">${formatINR(p.price)} each</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+            <div class="qty">
+              <button class="dec" data-id="${id}" style="padding:6px 8px;border-radius:8px">-</button>
+              <div style="width:28px;text-align:center">${qty}</div>
+              <button class="inc" data-id="${id}" style="padding:6px 8px;border-radius:8px">+</button>
+            </div>
+            <div class="price">${formatINR(p.price * qty)}</div>
+          </div>
+        `;
+        itemsEl.appendChild(row);
+      });
+      subtotalEl.textContent = formatINR(subtotal);
+      totalEl.textContent = formatINR(subtotal);
+      attachQtyHandlers();
+    }
+
+    function attachQtyHandlers(){
+      document.querySelectorAll('.inc').forEach(b=>b.addEventListener('click',()=>{
+        const id = b.dataset.id; cart[id] = (cart[id]||0)+1; saveCartAndRender();
+      }));
+      document.querySelectorAll('.dec').forEach(b=>b.addEventListener('click',()=>{
+        const id = b.dataset.id; cart[id] = (cart[id]||0)-1; if(cart[id]<=0) delete cart[id]; saveCartAndRender();
+      }));
+    }
+
+    function saveCartAndRender(){
+      localStorage.setItem('swapit_cart', JSON.stringify(cart));
+      renderCart();
+      // notify other tabs/pages (shop) to update count
+      localStorage.setItem('swapit_cart_updated_at', Date.now());
+    }
+
+    document.getElementById('clearCart').addEventListener('click',()=>{
+      cart = {}; saveCartAndRender();
+    });
+
+    function simulateCheckout(){
+      // Simulate an async API call for checkout (demo only).
+      return new Promise((resolve)=> setTimeout(resolve, 1200));
+    }
+
+    // toast helper
+    function showToast(msg){
+      let t = document.getElementById('toast');
+      if(!t){ t = document.createElement('div'); t.id='toast'; t.style.cssText='position:fixed;right:18px;bottom:28px;background:#111;padding:10px 14px;border-radius:8px;color:#fff;opacity:0;transform:translateY(8px);transition:all .22s;z-index:9999'; document.body.appendChild(t); }
+      t.textContent = msg; t.style.opacity='1'; t.style.transform='none'; clearTimeout(t._timer); t._timer=setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateY(8px)'; },2500);
+    }
+
+    // Helper to dynamically load external scripts (Razorpay)
+    function loadScript(src){
+      return new Promise((resolve, reject)=>{
+        if(document.querySelector('script[src="'+src+'"]')) return resolve();
+        const s = document.createElement('script'); s.src = src; s.onload = resolve; s.onerror = reject; document.body.appendChild(s);
+      });
+    }
+
+    async function doServerCheckout(){
+      const btn = document.getElementById('checkout');
+      btn.disabled = true; btn.textContent = 'Processing...';
+      try{
+        // Build cart payload
+        const payload = { cart };
+        // include basic customer info if available
+        try{ payload.customer = window.SupabaseClient.getCurrentUser() || null; }catch(e){ payload.customer = null; }
+
+        // Create order via Supabase
+        const orderResult = await window.SupabaseClient.createOrder(cart, payload.customer);
+        const data = { orderId: orderResult.orderId, amount: orderResult.amount, currency: 'INR', key_id: 'rzp_test_xxxx' };
+
+        // Load Razorpay Checkout script
+        await loadScript('https://checkout.razorpay.com/v1/checkout.js');
+
+        const user = payload.customer || {};
+
+        const options = {
+          key: 'rzp_test_xxxx', // Replace with actual test key or prod key from env
+          amount: data.amount,
+          currency: data.currency || 'INR',
+          name: 'SwapIt',
+          description: 'Order Payment',
+          order_id: data.orderId,
+          handler: async function(response){
+            try{
+              // Update order status in Supabase
+              await window.SupabaseClient.updateOrderStatus(data.orderId, 'paid', response.razorpay_payment_id);
+              showToast('Payment successful — order placed.');
+              cart = {}; saveCartAndRender();
+            }catch(err){
+              console.error(err);
+              showToast('Payment verification failed. Contact support.');
+            }finally{
+              btn.disabled = false; btn.textContent = 'Checkout';
+            }
+          },
+          prefill: { name: user?.name || '', email: user?.email || '' },
+          theme: { color: '#B8E0FF' },
+          modal: { ondismiss: function(){ btn.disabled = false; btn.textContent = 'Checkout'; showToast('Payment cancelled.'); } }
+        };
+
+        const rzp = new window.Razorpay(options);
+        rzp.open();
+
+      }catch(err){
+        console.warn('Checkout failed', err);
+        // fallback to demo flow
+        await simulateCheckout();
+        showToast('Payment successful — order placed (demo).');
+        cart = {}; saveCartAndRender();
+      }finally{
+        const btn = document.getElementById('checkout');
+        if(!btn.disabled) btn.textContent = 'Checkout';
+      }
+    }
+
+    document.getElementById('checkout').addEventListener('click', async ()=>{
+      if(Object.keys(cart).length===0){ showToast('Your cart is empty.'); return; }
+      // non-blocking confirmation modal substitute
+      const ok = await new Promise(resolve => {
+        const modal = document.getElementById('confirmModal');
+        const msg = document.getElementById('confirmMsg');
+        msg.textContent = 'Proceed to checkout? You will be taken to a secure payment flow.';
+        modal.style.display = 'flex';
+        document.getElementById('confirmYes').onclick = ()=>{ modal.style.display='none'; resolve(true); };
+        document.getElementById('confirmNo').onclick = ()=>{ modal.style.display='none'; resolve(false); };
+      });
+      if(!ok) return;
+      await doServerCheckout();
+    });
+
+    // Listen for cross-tab updates
+    window.addEventListener('storage', (e)=>{
+      if(e.key==='swapit_cart'){ cart = JSON.parse(e.newValue || '{}'); renderCart(); }
+      if(e.key==='swapit_cart_updated_at'){ /* ignore */ }
+    });
+
+    renderCart();
+
+    // update shop/cart counts in nav if present
+    function updateCartCountOnNav(){
+      const count = Object.values(cart).reduce((s,q)=>s+q,0);
+      try{
+        const el = window.parent ? window.parent.document.getElementById('cartCount') : document.getElementById('cartCount');
+        if(el) el.textContent = count;
+      }catch(e){}
+    }
+
+    // call once to sync any nav badge
+    updateCartCountOnNav();
+
+    // also update when cart changes
+    const origSave = saveCartAndRender;
+    // override to also update nav
+    function saveCartAndRender(){
+      localStorage.setItem('swapit_cart', JSON.stringify(cart));
+      renderCart();
+      localStorage.setItem('swapit_cart_updated_at', Date.now());
+      updateCartCountOnNav();
+    }
+
+    // Listen for cross-tab updates and refresh nav
+    window.addEventListener('storage', (e)=>{
+      if(e.key==='swapit_cart'){ cart = JSON.parse(e.newValue || '{}'); renderCart(); updateCartCountOnNav(); }
+      if(e.key==='swapit_cart_updated_at'){ /* ignore */ }
+    });
+  </script>
+  <script src="env.js"></script>
+  <script src="supabase-client.js"></script>
+</body>
+</html>

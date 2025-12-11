@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SwapIt — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body{font-family:'Poppins',sans-serif;background:#0f0f0f;color:#eee;margin:0;min-height:100vh}
+    header{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.04);display:flex;align-items:center;justify-content:space-between}
+    .brand{font-weight:800}
+    .container{max-width:900px;margin:28px auto;padding:16px}
+    .card{background:#111;padding:14px;border-radius:10px;margin-bottom:12px}
+    label{display:block;font-size:13px;color:#bbb;margin-bottom:6px}
+    input[type=text], input[type=password], input[type=number], textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #222;background:#0b0b0b;color:#fff}
+    button{background:#b8e0ff;color:#000;border:none;padding:10px 12px;border-radius:8px;font-weight:700;cursor:pointer}
+    .muted{color:#9a9a9a;font-size:13px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    pre{background:#070707;padding:10px;border-radius:8px;color:#b8e0ff;overflow:auto}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">SwapIt — Admin</div>
+    <div><a href="index.html" style="color:#b8e0ff;text-decoration:none">Home</a></div>
+  </header>
+
+  <main class="container">
+    <div class="card" id="loginCard">
+      <h3>Admin Login</h3>
+      <div class="muted">Log in using the admin account (no terminal required).</div>
+      <div style="margin-top:12px">
+        <label>Email</label>
+        <input type="text" id="email" placeholder="admin@example.com" value="saxenabhavya15@gmail.com">
+      </div>
+      <div style="margin-top:12px">
+        <label>Password</label>
+        <input type="password" id="password" placeholder="Password">
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button id="loginBtn">Login</button>
+        <button id="logoutBtn" style="display:none;background:#333;color:#fff">Logout</button>
+      </div>
+      <div id="loginMsg" style="margin-top:8px" class="muted"></div>
+    </div>
+
+    <div class="card" id="productCard" style="display:none">
+      <h3>Add Product</h3>
+      <div class="muted">Fill product details and click Add.</div>
+      <div style="margin-top:12px">
+        <label>Product Name</label>
+        <input type="text" id="pname" placeholder="e.g., Fresh Bananas 1kg">
+      </div>
+      <div class="row" style="margin-top:12px">
+        <div>
+          <label>Price (INR)</label>
+          <input type="number" id="pprice" placeholder="e.g., 99.50" step="0.01">
+        </div>
+        <div>
+          <label>Image URL</label>
+          <input type="text" id="pimage" placeholder="https://... (optional)">
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <label>Description (optional)</label>
+        <textarea id="pdesc" rows="3" placeholder="Short description"></textarea>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px">
+        <button id="addBtn">Add Product</button>
+        <button id="refreshBtn" style="background:#333;color:#fff">Refresh List</button>
+      </div>
+      <div id="addMsg" style="margin-top:10px" class="muted"></div>
+    </div>
+
+    <div class="card">
+      <h3>Products (preview)</h3>
+      <div id="productsList" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card">
+      <h3>Quick Help</h3>
+      <div class="muted">You can log in with the admin credentials created on the server.</div>
+      <pre id="helpPre">Login -> Add Product. No terminal required.</pre>
+    </div>
+  </main>
+
+  <script src="env.js"></script>
+  <script src="supabase-client.js"></script>
+  <script>
+    const loginCard = document.getElementById('loginCard');
+    const productCard = document.getElementById('productCard');
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const loginMsg = document.getElementById('loginMsg');
+    const addBtn = document.getElementById('addBtn');
+    const addMsg = document.getElementById('addMsg');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    function showMsg(el,msg,err=false){ el.textContent = msg; el.style.color = err ? '#ff7b7b' : '#9a9a9a'; }
+
+    function setLoggedIn(user){
+      localStorage.setItem('swapit_user', JSON.stringify(user));
+      loginCard.style.display = 'none';
+      productCard.style.display = 'block';
+      logoutBtn.style.display = 'inline-block';
+      showMsg(loginMsg, 'Logged in as ' + (user.name||user.email));
+      loadProducts();
+    }
+
+    function setLoggedOut(){
+      localStorage.removeItem('swapit_user');
+      loginCard.style.display = 'block';
+      productCard.style.display = 'none';
+      logoutBtn.style.display = 'none';
+      showMsg(loginMsg, '');
+    }
+
+    // restore session if exists
+    (function(){
+      const u = window.SupabaseClient.getCurrentUser();
+      if(u){ loginCard.style.display='none'; productCard.style.display='block'; logoutBtn.style.display='inline-block'; loadProducts(); showMsg(loginMsg,'Logged in as ' + (u.name||u.email)); }
+    })();
+
+    loginBtn.addEventListener('click', async ()=>{
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if(!email || !password){ showMsg(loginMsg,'Enter email and password', true); return; }
+      showMsg(loginMsg,'Logging in...');
+      try{
+        const result = await window.SupabaseClient.loginUser(email, password);
+        if(result.success){
+          setLoggedIn(result.user);
+        } else {
+          showMsg(loginMsg, result.error || 'Login failed', true);
+        }
+      }catch(err){ console.error(err); showMsg(loginMsg,'Error: ' + err.message, true); }
+    });
+
+    logoutBtn.addEventListener('click', ()=>{ setLoggedOut(); });
+
+    addBtn.addEventListener('click', async ()=>{
+      const name = document.getElementById('pname').value.trim();
+      const price = parseFloat(document.getElementById('pprice').value);
+      const image = document.getElementById('pimage').value.trim();
+      const desc = document.getElementById('pdesc').value.trim();
+      if(!name || !price){ showMsg(addMsg,'Provide name and price', true); return; }
+      showMsg(addMsg,'Adding product...');
+      try{
+        const product = await window.SupabaseClient.addProduct(name, price, image, desc);
+        showMsg(addMsg, 'Product added: ' + product.name);
+        // clear form
+        document.getElementById('pname').value=''; document.getElementById('pprice').value=''; document.getElementById('pimage').value=''; document.getElementById('pdesc').value='';
+        loadProducts();
+      }catch(err){ console.error(err); showMsg(addMsg, err.message || 'Failed to add', true); }
+    });
+
+    refreshBtn.addEventListener('click', loadProducts);
+
+    async function loadProducts(){
+      const list = document.getElementById('productsList'); list.innerHTML = 'Loading...';
+      try{
+        const data = await window.SupabaseClient.fetchProducts();
+        if(!Array.isArray(data)) throw new Error('Invalid response');
+        if(data.length===0){ list.innerHTML = '<div class="muted">No products yet.</div>'; return; }
+        list.innerHTML = '';
+        data.forEach(p=>{
+          const el = document.createElement('div'); el.style.padding='8px 0'; el.style.borderBottom='1px solid rgba(255,255,255,0.03)';
+          el.innerHTML = `<strong>${p.name}</strong> — ₹${p.price} <div class="muted">${p.description||''}</div>`;
+          list.appendChild(el);
+        });
+      }catch(err){ console.error(err); list.innerHTML = '<div class="muted">Failed to load products</div>'; }
+    }
+  </script>
+
+  
+</body>
+</html>
