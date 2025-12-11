@@ -1,18 +1,12 @@
-
-# Netlify configuration (minimal TOML)
+# Netlify configuration for a static HTML + JS site
 
 [build]
-  # Run build to generate env.js from Netlify environment variables
-  command = "npm run build"
-  publish = "."
+  command = ""   # No build step needed
+  publish = "."  # Serve files from the root folder
 
-# Environment variables should be added via the Netlify UI or CLI.
-# Do NOT store secrets for server-only use in client-side envs.
-# Example (set these in Site settings -> Build & deploy -> Environment):
-# SUPABASE_URL = "https://your-project.supabase.co"
-# SUPABASE_ANON = "your-anon-key"
+# (Optional) Redirect all 404s to index.html if needed
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
 
-[context.production.environment]
-# Uncomment and set values here only if you understand they will be part of the deployed site.
-# SUPABASE_URL = "https://your-project.supabase.co"
-# SUPABASE_ANON = "your-anon-key"
